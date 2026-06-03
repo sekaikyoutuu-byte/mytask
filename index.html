@@ -1,465 +1,954 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="マイタスク">
-<meta name="theme-color" content="#111111">
-<title>マイタスク</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
-<style>
-:root {
-  --bg:#111; --bg2:#1a1a1a; --bg3:#222; --border:#2a2a2a;
-  --text:#f0f0f0; --text2:#888; --text3:#444;
-  --purple:#7F77DD; --teal:#5DCAA5; --amber:#EF9F27;
-  --purple-bg:#1e1e2e; --purple-text:#AFA9EC;
-  --teal-bg:#0d2018; --teal-text:#5DCAA5;
-  --amber-bg:#1e1a0e; --amber-text:#EF9F27;
-  --safe-top:env(safe-area-inset-top,0px);
-  --safe-bottom:env(safe-area-inset-bottom,0px);
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text)}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="マイタスク">
+    <meta name="theme-color" content="#111111">
+    <title>マイタスク</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+    <style>
+    :root {
+        --bg: #111;
+        --bg2: #1a1a1a;
+        --bg3: #222;
+        --border: #2a2a2a;
+        --text: #f0f0f0;
+        --text2: #888;
+        --text3: #444;
+        --purple: #7F77DD;
+        --teal: #5DCAA5;
+        --amber: #EF9F27;
+        --green: #4CAF7D;
+        --purple-bg: #1e1e2e;
+        --purple-text: #AFA9EC;
+        --teal-bg: #0d2018;
+        --teal-text: #5DCAA5;
+        --amber-bg: #1e1a0e;
+        --amber-text: #EF9F27;
+        --green-bg: #0d1f16;
+        --green-text: #4CAF7D;
+        --safe-top: env(safe-area-inset-top, 0px);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
 
-/* SCREEN SYSTEM */
-.screen{
-  position:fixed;inset:0;
-  display:flex;flex-direction:column;
-  background:var(--bg);
-  padding-top:var(--safe-top);
-  padding-bottom:var(--safe-bottom);
-  transition:transform 0.3s cubic-bezier(.4,0,.2,1),opacity 0.3s;
-  overflow:hidden;
-}
-.screen.hidden{transform:translateX(100%);opacity:0;pointer-events:none}
-.screen.slide-up{transform:translateY(100%);opacity:0;pointer-events:none}
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent
+    }
 
-/* TOPBAR */
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 0;flex-shrink:0}
-.app-title{font-size:22px;font-weight:500;letter-spacing:-0.5px}
-.date-lbl{font-size:13px;color:var(--text2)}
-.icon-btn{background:none;border:none;color:var(--text2);cursor:pointer;font-size:22px;display:flex;align-items:center;padding:6px;border-radius:8px;transition:background 0.15s}
-.icon-btn:active{background:var(--bg2)}
-.topbar-left{display:flex;align-items:center;gap:10px}
-.back-btn{background:none;border:none;color:var(--purple);font-size:22px;cursor:pointer;display:flex;align-items:center;padding:4px}
+    html, body {
+        height: 100%;
+        overflow: hidden
+    }
 
-/* TABS */
-.tabs{display:flex;gap:4px;padding:16px 20px 0;flex-shrink:0}
-.tab{flex:1;padding:9px 2px;font-size:12px;text-align:center;background:var(--bg2);border:none;border-radius:10px;color:var(--text3);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;font-weight:400}
-.tab.active{background:var(--bg3);color:var(--text);font-weight:500}
+    body {
+        font-family: 'DM Sans', sans-serif;
+        background: var(--bg);
+        color: var(--text)
+    }
 
-/* SCROLL AREA */
-.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 20px 0}
+    .screen {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        padding-top: var(--safe-top);
+        transition: transform 0.3s cubic-bezier(.4, 0, .2, 1), opacity 0.3s;
+    }
 
-/* TASK LIST */
-.task-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:0.5px solid #1c1c1c}
-.task-row:last-of-type{border-bottom:none}
-.chk{width:24px;height:24px;border-radius:50%;border:1.5px solid #333;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;color:#fff;font-size:13px}
-.chk.done{background:var(--purple);border-color:var(--purple)}
-.task-text{font-size:15px;flex:1;color:var(--text);transition:all 0.25s;line-height:1.4}
-.task-text.done{text-decoration:line-through;color:var(--text3)}
-.cat-tags{display:flex;gap:3px;flex-shrink:0}
-.cat-tag{font-size:10px;padding:3px 7px;border-radius:99px;cursor:pointer;transition:all 0.15s;border:0.5px solid transparent;font-weight:500;user-select:none}
-.cat-tag.d{background:var(--purple-bg);color:var(--purple-text)}
-.cat-tag.w{background:var(--teal-bg);color:var(--teal-text)}
-.cat-tag.l{background:var(--amber-bg);color:var(--amber-text)}
-.cat-tag.d.off,.cat-tag.w.off,.cat-tag.l.off{background:transparent;color:#2a2a2a;border-color:#222}
-.del-btn{background:none;border:none;color:#333;cursor:pointer;font-size:16px;padding:3px;display:flex;align-items:center}
-.empty{font-size:14px;color:var(--text3);padding:32px 0;text-align:center}
+    .screen.hidden {
+        transform: translateX(100%);
+        opacity: 0;
+        pointer-events: none
+    }/* TOPBAR */
+    .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 20px 0;
+        flex-shrink: 0
+    }
 
-/* FAB */
-.fab{
-  position:fixed;right:20px;bottom:calc(20px + var(--safe-bottom));
-  width:56px;height:56px;border-radius:50%;
-  background:var(--purple);border:none;color:#fff;
-  font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;
-  box-shadow:0 4px 20px rgba(127,119,221,0.4);
-  transition:transform 0.15s,opacity 0.15s;
-  z-index:10;
-}
-.fab:active{transform:scale(0.93)}
+    .app-title {
+        font-size: 22px;
+        font-weight: 500;
+        letter-spacing: -0.5px
+    }
 
-/* PROGRESS */
-.prog-block{padding:12px 20px 8px;flex-shrink:0}
-.prog-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
-.prog-label-txt{font-size:11px;width:70px;flex-shrink:0}
-.prog-wrap{flex:1;background:var(--bg2);border-radius:99px;height:3px}
-.prog-fill{height:3px;border-radius:99px;transition:width 0.4s}
-.prog-pct{font-size:11px;width:32px;text-align:right;flex-shrink:0}
+    .date-lbl {
+        font-size: 13px;
+        color: var(--text2)
+    }
 
-/* ADD TASK SCREEN */
-.add-screen-inner{padding:0 20px;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.add-section-title{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin:20px 0 8px}
-.add-inp{
-  width:100%;background:var(--bg2);border:0.5px solid var(--border);
-  border-radius:12px;color:var(--text);font-size:16px;
-  padding:14px 16px;font-family:'DM Sans',sans-serif;
-}
-.add-inp::placeholder{color:var(--text3)}
-.add-inp:focus{outline:none;border-color:#555}
-.cat-select{display:flex;gap:8px;flex-wrap:wrap}
-.cat-pick{
-  font-size:13px;padding:8px 16px;border-radius:99px;
-  cursor:pointer;background:var(--bg2);border:0.5px solid var(--border);
-  color:var(--text2);font-family:'DM Sans',sans-serif;transition:all 0.15s;
-}
-.cat-pick.sel-d{background:var(--purple-bg);color:var(--purple-text);border-color:var(--purple-text)}
-.cat-pick.sel-w{background:var(--teal-bg);color:var(--teal-text);border-color:var(--teal-text)}
-.cat-pick.sel-l{background:var(--amber-bg);color:var(--amber-text);border-color:var(--amber-text)}
-.confirm-btn{
-  width:100%;background:var(--purple);border:none;border-radius:14px;
-  color:#fff;font-size:16px;padding:15px;cursor:pointer;
-  font-weight:500;font-family:'DM Sans',sans-serif;
-  margin:24px 0 16px;transition:opacity 0.15s;
-}
-.confirm-btn:active{opacity:0.8}
+    .icon-btn {
+        background: none;
+        border: none;
+        color: var(--text2);
+        cursor: pointer;
+        font-size: 22px;
+        display: flex;
+        align-items: center;
+        padding: 6px;
+        border-radius: 8px
+    }
 
-/* SETTINGS */
-.settings-inner{padding:0 20px;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.settings-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px}
-.settings-card-title{font-size:14px;font-weight:500;margin-bottom:12px}
-.settings-card-title.d{color:var(--purple-text)}
-.settings-card-title.w{color:var(--teal-text)}
-.settings-card-title.l{color:var(--amber-text)}
-.thumb-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.reward-thumb{width:52px;height:52px;border-radius:10px;background:var(--bg);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:22px;overflow:hidden;flex-shrink:0}
-.reward-thumb img{width:100%;height:100%;object-fit:cover}
-.upload-label{flex:1;background:var(--bg3);border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;padding:9px 14px;cursor:pointer;font-family:'DM Sans',sans-serif;display:block;text-align:center}
-.msg-inp{width:100%;background:var(--bg);border:0.5px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;padding:10px 12px;font-family:'DM Sans',sans-serif}
-.msg-inp:focus{outline:none;border-color:#444}
-.save-btn{width:100%;background:var(--purple);border:none;border-radius:12px;color:#fff;font-size:15px;padding:13px;cursor:pointer;font-weight:500;font-family:'DM Sans',sans-serif;margin:16px 0;transition:opacity 0.15s}
-.save-btn:active{opacity:0.8}
+    .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px
+    }
 
-/* REWARD */
-.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);align-items:center;justify-content:center;z-index:999;padding:20px}
-.overlay.show{display:flex}
-.reward-box{text-align:center;max-width:300px;width:100%}
-.reward-img-wrap{margin-bottom:20px}
-.reward-img-wrap img{width:220px;height:180px;border-radius:16px;object-fit:cover}
-.reward-title{font-size:20px;font-weight:500;color:#fff;margin-bottom:8px}
-.reward-msg{font-size:14px;color:var(--text2);margin-bottom:24px;line-height:1.6}
-.close-reward{background:var(--purple);border:none;border-radius:12px;color:#fff;font-size:15px;padding:12px 32px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500}
-</style>
+    .back-btn {
+        background: none;
+        border: none;
+        color: var(--purple);
+        font-size: 22px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        padding: 4px
+    }/* TABS */
+    .tabs {
+        display: flex;
+        gap: 4px;
+        padding: 14px 20px 0;
+        flex-shrink: 0
+    }
+
+    .tab {
+        flex: 1;
+        padding: 8px 2px;
+        font-size: 11px;
+        text-align: center;
+        background: var(--bg2);
+        border: none;
+        border-radius: 10px;
+        color: var(--text3);
+        cursor: pointer;
+        font-family: 'DM Sans', sans-serif;
+        transition: all 0.15s
+    }
+
+    .tab.active {
+        background: var(--bg3);
+        color: var(--text);
+        font-weight: 500
+    }/* SCROLL */
+    .scroll-area {
+        flex: 1;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 12px 20px 0
+    }/* TASK ROW */
+    .task-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 0;
+        border-bottom: 0.5px solid #1c1c1c
+    }
+
+    .task-row:last-of-type {
+        border-bottom: none
+    }
+
+    .chk {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 1.5px solid #333;
+        background: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.2s;
+        color: #fff;
+        font-size: 13px
+    }
+
+    .chk.done {
+        background: var(--purple);
+        border-color: var(--purple)
+    }
+
+    .task-main {
+        flex: 1;
+        min-width: 0
+    }
+
+    .task-text {
+        font-size: 15px;
+        color: var(--text);
+        transition: all 0.25s;
+        line-height: 1.4
+    }
+
+    .task-text.done {
+        text-decoration: line-through;
+        color: var(--text3)
+    }
+
+    .task-meta {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 3px;
+        flex-wrap: wrap
+    }
+
+    .cat-tags {
+        display: flex;
+        gap: 3px
+    }
+
+    .cat-tag {
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 99px;
+        cursor: pointer;
+        border: 0.5px solid transparent;
+        font-weight: 500;
+        user-select: none;
+        transition: all 0.15s
+    }
+
+    .cat-tag.d {
+        background: var(--purple-bg);
+        color: var(--purple-text)
+    }
+
+    .cat-tag.w {
+        background: var(--teal-bg);
+        color: var(--teal-text)
+    }
+
+    .cat-tag.l {
+        background: var(--amber-bg);
+        color: var(--amber-text)
+    }
+
+    .cat-tag.r {
+        background: var(--green-bg);
+        color: var(--green-text)
+    }
+
+    .cat-tag.d.off, .cat-tag.w.off, .cat-tag.l.off, .cat-tag.r.off {
+        background: transparent;
+        color: #2a2a2a;
+        border-color: #222
+    }
+
+    .carryover-badge {
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 99px;
+        background: #2a1a00;
+        color: #EF9F27;
+        border: 0.5px solid #3a2500;
+        font-weight: 500
+    }
+
+    .del-btn {
+        background: none;
+        border: none;
+        color: #333;
+        cursor: pointer;
+        font-size: 16px;
+        padding: 3px;
+        display: flex;
+        align-items: center
+    }
+
+    .empty {
+        font-size: 14px;
+        color: var(--text3);
+        padding: 32px 0;
+        text-align: center
+    }/* BOTTOM BAR */
+    .bottom-bar {
+        flex-shrink: 0;
+        padding: 10px 20px calc(10px + var(--safe-bottom))
+    }
+
+    .prog-block {
+        margin-bottom: 10px
+    }
+
+    .prog-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px
+    }
+
+    .prog-label-txt {
+        font-size: 11px;
+        width: 65px;
+        flex-shrink: 0
+    }
+
+    .prog-wrap {
+        flex: 1;
+        background: var(--bg2);
+        border-radius: 99px;
+        height: 3px
+    }
+
+    .prog-fill {
+        height: 3px;
+        border-radius: 99px;
+        transition: width 0.4s
+    }
+
+    .prog-pct {
+        font-size: 11px;
+        width: 30px;
+        text-align: right;
+        flex-shrink: 0;
+        color: var(--text3)
+    }
+
+    .add-task-btn {
+        width: 100%;
+        background: var(--purple);
+        border: none;
+        border-radius: 14px;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 500;
+        padding: 14px;
+        cursor: pointer;
+        font-family: 'DM Sans', sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: opacity 0.15s;
+    }
+
+    .add-task-btn:active {
+        opacity: 0.8
+    }/* ADD SCREEN */
+    .add-screen-inner {
+        padding: 0 20px;
+        flex: 1;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch
+    }
+
+    .add-section-title {
+        font-size: 12px;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin: 20px 0 8px
+    }
+
+    .add-inp {
+        width: 100%;
+        background: var(--bg2);
+        border: 0.5px solid var(--border);
+        border-radius: 12px;
+        color: var(--text);
+        font-size: 16px;
+        padding: 14px 16px;
+        font-family: 'DM Sans', sans-serif
+    }
+
+    .add-inp::placeholder {
+        color: var(--text3)
+    }
+
+    .add-inp:focus {
+        outline: none;
+        border-color: #555
+    }
+
+    .cat-select {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap
+    }
+
+    .cat-pick {
+        font-size: 13px;
+        padding: 8px 16px;
+        border-radius: 99px;
+        cursor: pointer;
+        background: var(--bg2);
+        border: 0.5px solid var(--border);
+        color: var(--text2);
+        font-family: 'DM Sans', sans-serif;
+        transition: all 0.15s
+    }
+
+    .cat-pick.sel-d {
+        background: var(--purple-bg);
+        color: var(--purple-text);
+        border-color: var(--purple-text)
+    }
+
+    .cat-pick.sel-w {
+        background: var(--teal-bg);
+        color: var(--teal-text);
+        border-color: var(--teal-text)
+    }
+
+    .cat-pick.sel-l {
+        background: var(--amber-bg);
+        color: var(--amber-text);
+        border-color: var(--amber-text)
+    }
+
+    .cat-pick.sel-r {
+        background: var(--green-bg);
+        color: var(--green-text);
+        border-color: var(--green-text)
+    }
+
+    .confirm-btn {
+        width: 100%;
+        background: var(--purple);
+        border: none;
+        border-radius: 14px;
+        color: #fff;
+        font-size: 16px;
+        padding: 15px;
+        cursor: pointer;
+        font-weight: 500;
+        font-family: 'DM Sans', sans-serif;
+        margin: 24px 0 16px;
+        transition: opacity 0.15s
+    }
+
+    .confirm-btn:active {
+        opacity: 0.8
+    }/* SETTINGS */
+    .settings-inner {
+        padding: 0 20px;
+        flex: 1;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch
+    }
+
+    .settings-card {
+        background: var(--bg2);
+        border: 0.5px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 10px;
+        margin-top: 16px
+    }
+
+    .settings-card-title {
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 8px;
+        color: var(--text2)
+    }
+
+    .settings-note {
+        font-size: 13px;
+        color: var(--text3);
+        line-height: 1.6
+    }
+
+    .danger-btn {
+        width: 100%;
+        background: transparent;
+        border: 0.5px solid #5a1a1a;
+        border-radius: 12px;
+        color: #cc4444;
+        font-size: 14px;
+        padding: 12px;
+        cursor: pointer;
+        font-family: 'DM Sans', sans-serif;
+        margin-top: 8px
+    }
+
+    .save-btn {
+        width: 100%;
+        background: var(--purple);
+        border: none;
+        border-radius: 12px;
+        color: #fff;
+        font-size: 15px;
+        padding: 13px;
+        cursor: pointer;
+        font-weight: 500;
+        font-family: 'DM Sans', sans-serif;
+        margin: 16px 0;
+        transition: opacity 0.15s
+    }
+    </style>
 </head>
 <body>
 
-<!-- ① MAIN SCREEN -->
-<div class="screen" id="screen-main">
-  <div class="topbar">
-    <div>
-      <div class="app-title">マイタスク</div>
-      <div class="date-lbl" id="top-date"></div>
+    <!-- MAIN SCREEN -->
+    <div class="screen" id="screen-main">
+        <div class="topbar">
+            <div>
+                <div class="app-title">マイタスク</div>
+                <div class="date-lbl" id="top-date"></div>
+            </div>
+            <button class="icon-btn" onclick="goSettings()">
+                <i class="ti ti-settings"></i>
+            </button>
+        </div>
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('all',this)">すべて</button>
+            <button class="tab" onclick="switchTab('routine',this)">ルーティン</button>
+            <button class="tab" onclick="switchTab('daily',this)">デイリー</button>
+            <button class="tab" onclick="switchTab('weekly',this)">ウィークリー</button>
+            <button class="tab" onclick="switchTab('longterm',this)">長期</button>
+        </div>
+        <div class="scroll-area" id="main-content"></div>
+        <div class="bottom-bar">
+            <div class="prog-block">
+                <div class="prog-row">
+                    <span class="prog-label-txt" style="color:var(--green-text)">ルーティン</span>
+                    <div class="prog-wrap">
+                        <div class="prog-fill" id="prog-r" style="width:0%;background:var(--green)"></div>
+                    </div>
+                    <span class="prog-pct" id="pct-r">0%</span>
+                </div>
+                <div class="prog-row">
+                    <span class="prog-label-txt" style="color:var(--purple-text)">デイリー</span>
+                    <div class="prog-wrap">
+                        <div class="prog-fill" id="prog-d" style="width:0%;background:var(--purple)"></div>
+                    </div>
+                    <span class="prog-pct" id="pct-d">0%</span>
+                </div>
+                <div class="prog-row">
+                    <span class="prog-label-txt" style="color:var(--teal-text)">ウィークリー</span>
+                    <div class="prog-wrap">
+                        <div class="prog-fill" id="prog-w" style="width:0%;background:var(--teal)"></div>
+                    </div>
+                    <span class="prog-pct" id="pct-w">0%</span>
+                </div>
+                <div class="prog-row">
+                    <span class="prog-label-txt" style="color:var(--amber-text)">長期</span>
+                    <div class="prog-wrap">
+                        <div class="prog-fill" id="prog-l" style="width:0%;background:var(--amber)"></div>
+                    </div>
+                    <span class="prog-pct" id="pct-l">0%</span>
+                </div>
+            </div>
+            <button class="add-task-btn" onclick="goAdd()">
+                <i class="ti ti-plus"></i>
+                 タスクを追加
+                    
+            </button>
+        </div>
     </div>
-    <button class="icon-btn" onclick="goSettings()" aria-label="設定"><i class="ti ti-settings"></i></button>
-  </div>
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('all',this)">すべて</button>
-    <button class="tab" onclick="switchTab('daily',this)">デイリー</button>
-    <button class="tab" onclick="switchTab('weekly',this)">ウィークリー</button>
-    <button class="tab" onclick="switchTab('longterm',this)">長期</button>
-  </div>
-  <div class="scroll-area" id="main-content"></div>
-  <div class="prog-block">
-    <div class="prog-row">
-      <span class="prog-label-txt" style="color:var(--purple-text)">デイリー</span>
-      <div class="prog-wrap"><div class="prog-fill" id="prog-d" style="width:0%;background:var(--purple)"></div></div>
-      <span class="prog-pct" id="pct-d" style="color:var(--text3)">0%</span>
+
+    <!-- ADD TASK SCREEN -->
+    <div class="screen hidden" id="screen-add">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="back-btn" onclick="goMain()">
+                    <i class="ti ti-arrow-left"></i>
+                </button>
+                <span class="app-title">タスクを追加</span>
+            </div>
+        </div>
+        <div class="add-screen-inner">
+            <div class="add-section-title">タスク名</div>
+            <input class="add-inp" id="new-inp" placeholder="例：朝のストレッチ" onkeydown="if(event.key==='Enter')addTask()">
+            <div class="add-section-title">カテゴリ（複数選択可）</div>
+            <div class="cat-select">
+                <button class="cat-pick" id="pick-r" onclick="toggleNew('r')">R ルーティン</button>
+                <button class="cat-pick" id="pick-d" onclick="toggleNew('d')">D デイリー</button>
+                <button class="cat-pick" id="pick-w" onclick="toggleNew('w')">W ウィークリー</button>
+                <button class="cat-pick" id="pick-l" onclick="toggleNew('l')">L 長期</button>
+            </div>
+            <button class="confirm-btn" onclick="addTask()">追加する</button>
+        </div>
     </div>
-    <div class="prog-row">
-      <span class="prog-label-txt" style="color:var(--teal-text)">ウィークリー</span>
-      <div class="prog-wrap"><div class="prog-fill" id="prog-w" style="width:0%;background:var(--teal)"></div></div>
-      <span class="prog-pct" id="pct-w" style="color:var(--text3)">0%</span>
+
+    <!-- SETTINGS SCREEN -->
+    <div class="screen hidden" id="screen-settings">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="back-btn" onclick="goMain()">
+                    <i class="ti ti-arrow-left"></i>
+                </button>
+                <span class="app-title">設定</span>
+            </div>
+        </div>
+        <div class="settings-inner">
+            <div class="settings-card">
+                <div class="settings-card-title">自動リセットについて</div>
+                <div class="settings-note">
+
+                            ・
+                    <span style="color:var(--green-text)">ルーティン</span>
+                     — 毎日チェックをリセット（タスクは削除されません）
+                    <br>
+                    <br>
+
+                            ・
+                    <span style="color:var(--purple-text)">デイリー</span>
+                     — 翌日に完了済みタスクを削除。未完了は残ります
+                    <br>
+                    <br>
+
+                            ・
+                    <span style="color:var(--teal-text)">ウィークリー</span>
+                     — 翌週まで未完了なら「繰り越し」バッジを表示
+                    <br>
+                    <br>
+
+                            ・
+                    <span style="color:var(--amber-text)">長期</span>
+                     — 自動削除なし
+                          
+                </div>
+            </div>
+            <div class="settings-card">
+                <div class="settings-card-title">データのリセット</div>
+                <button class="danger-btn" onclick="resetAll()">すべてのタスクを削除する</button>
+            </div>
+            <button class="save-btn" onclick="goMain()">閉じる</button>
+        </div>
     </div>
-    <div class="prog-row">
-      <span class="prog-label-txt" style="color:var(--amber-text)">長期</span>
-      <div class="prog-wrap"><div class="prog-fill" id="prog-l" style="width:0%;background:var(--amber)"></div></div>
-      <span class="prog-pct" id="pct-l" style="color:var(--text3)">0%</span>
-    </div>
-  </div>
-  <button class="fab" onclick="goAdd()" aria-label="タスクを追加"><i class="ti ti-plus"></i></button>
-</div>
 
-<!-- ② ADD TASK SCREEN -->
-<div class="screen hidden" id="screen-add">
-  <div class="topbar">
-    <div class="topbar-left">
-      <button class="back-btn" onclick="goMain()"><i class="ti ti-arrow-left"></i></button>
-      <span class="app-title">タスクを追加</span>
-    </div>
-  </div>
-  <div class="add-screen-inner">
-    <div class="add-section-title">タスク名</div>
-    <input class="add-inp" id="new-inp" placeholder="例：朝のストレッチ" onkeydown="if(event.key==='Enter')addTask()">
-    <div class="add-section-title">カテゴリ（複数選択可）</div>
-    <div class="cat-select">
-      <button class="cat-pick" id="pick-d" onclick="toggleNew('d')">D デイリー</button>
-      <button class="cat-pick" id="pick-w" onclick="toggleNew('w')">W ウィークリー</button>
-      <button class="cat-pick" id="pick-l" onclick="toggleNew('l')">L 長期</button>
-    </div>
-    <button class="confirm-btn" onclick="addTask()">追加する</button>
-  </div>
-</div>
+    <script>
+    const SKEY = 'mytask_v3';
+    let currentTab = 'all';
+    let nextId = 100;
+    let newCats = {
+        r: false,
+        d: false,
+        w: false,
+        l: false
+    };
 
-<!-- ③ SETTINGS SCREEN -->
-<div class="screen hidden" id="screen-settings">
-  <div class="topbar">
-    <div class="topbar-left">
-      <button class="back-btn" onclick="goMain()"><i class="ti ti-arrow-left"></i></button>
-      <span class="app-title">設定</span>
-    </div>
-  </div>
-  <div class="settings-inner">
-    <div class="settings-card" style="margin-top:16px">
-      <div class="settings-card-title d">デイリー リワード</div>
-      <div class="thumb-row">
-        <div class="reward-thumb" id="thumb-d"><i class="ti ti-photo"></i></div>
-        <label class="upload-label">画像を選択<input type="file" accept="image/*" style="display:none" onchange="setImg('d',this)"></label>
-      </div>
-      <input class="msg-inp" id="msg-d" placeholder="達成メッセージ...">
-    </div>
-    <div class="settings-card">
-      <div class="settings-card-title w">ウィークリー リワード</div>
-      <div class="thumb-row">
-        <div class="reward-thumb" id="thumb-w"><i class="ti ti-photo"></i></div>
-        <label class="upload-label">画像を選択<input type="file" accept="image/*" style="display:none" onchange="setImg('w',this)"></label>
-      </div>
-      <input class="msg-inp" id="msg-w" placeholder="達成メッセージ...">
-    </div>
-    <div class="settings-card">
-      <div class="settings-card-title l">長期 リワード</div>
-      <div class="thumb-row">
-        <div class="reward-thumb" id="thumb-l"><i class="ti ti-photo"></i></div>
-        <label class="upload-label">画像を選択<input type="file" accept="image/*" style="display:none" onchange="setImg('l',this)"></label>
-      </div>
-      <input class="msg-inp" id="msg-l" placeholder="達成メッセージ...">
-    </div>
-    <button class="save-btn" onclick="saveSettings()">保存する</button>
-  </div>
-</div>
+    const today = () => {
+        const n = new Date();
+        return `${n.getFullYear()}-${n.getMonth() + 1}-${n.getDate()}`;
+    };
+    const thisWeek = () => {
+        const n = new Date();
+        const day = n.getDay();
+        const diff = n.getDate() - day + (day === 0 ? -6 : 1);
+        const mon = new Date(n.setDate(diff));
+        return `${mon.getFullYear()}-W${Math.ceil(mon.getDate() / 7)}`;
+    };
 
-<!-- REWARD OVERLAY -->
-<div class="overlay" id="reward-overlay">
-  <div class="reward-box">
-    <div class="reward-img-wrap" id="r-img-wrap"></div>
-    <div class="reward-title" id="r-title"></div>
-    <div class="reward-msg" id="r-msg"></div>
-    <button class="close-reward" onclick="closeReward()">閉じる</button>
-  </div>
-</div>
+    const defState = {
+        tasks: [
+        {
+            id: 1,
+            text: '朝のストレッチ',
+            done: false,
+            cats: ['r'],
+            createdDate: today(),
+            createdWeek: thisWeek()
+        },
+        {
+            id: 2,
+            text: 'メールチェック',
+            done: false,
+            cats: ['d'],
+            createdDate: today(),
+            createdWeek: thisWeek()
+        },
+        {
+            id: 3,
+            text: '週次レビュー',
+            done: false,
+            cats: ['w'],
+            createdDate: today(),
+            createdWeek: thisWeek()
+        },
+        {
+            id: 4,
+            text: '英語の勉強',
+            done: false,
+            cats: ['d', 'l'],
+            createdDate: today(),
+            createdWeek: thisWeek()
+        },
+        {
+            id: 5,
+            text: '副業の準備',
+            done: false,
+            cats: ['l'],
+            createdDate: today(),
+            createdWeek: thisWeek()
+        }
+        ],
+        lastDate: today(),
+        lastWeek: thisWeek()
+    };
 
-<script>
-const SKEY = 'mytask_v2';
-let currentTab = 'all';
-let nextId = 100;
-let newCats = {d:false,w:false,l:false};
+    let S = JSON.parse(JSON.stringify(defState));
 
-const defState = {
-  tasks:[
-    {id:1,text:'朝のストレッチ',done:false,cats:['d']},
-    {id:2,text:'メールチェック',done:false,cats:['d']},
-    {id:3,text:'週次レビュー',done:false,cats:['w']},
-    {id:4,text:'英語の勉強',done:false,cats:['d','l']},
-    {id:5,text:'副業の準備',done:false,cats:['l']}
-  ],
-  rewards:{
-    d:{img:null,msg:'デイリー全達成！お疲れ様でした。'},
-    w:{img:null,msg:'今週もよく頑張りました！'},
-    l:{img:null,msg:'長期目標達成！素晴らしい！'}
-  },
-  shown:{d:false,w:false,l:false}
-};
+    // Date display
+    const now = new Date();
+    const wd = ['日', '月', '火', '水', '木', '金', '土'];
+    document.getElementById('top-date').textContent =
+    now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日（' + wd[now.getDay()] + '）';
 
-let S = JSON.parse(JSON.stringify(defState));
+    function save() {
+        try {
+            localStorage.setItem(SKEY, JSON.stringify(S));
+        } catch (e) {}
+    }
+    function load() {
+        try {
+            const raw = localStorage.getItem(SKEY);
+            if (raw) {
+                S = JSON.parse(raw);
+                nextId = Math.max(100, ...S.tasks.map(t => t.id)) + 1;
+            }
+        } catch (e) {}
+        runDailyReset();
+        render();
+    }
 
-// Date
-const now = new Date();
-const wd = ['日','月','火','水','木','金','土'];
-document.getElementById('top-date').textContent =
-  now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日（'+wd[now.getDay()]+'）';
+    // Auto reset logic
+    function runDailyReset() {
+        const td = today();
+        const tw = thisWeek();
 
-// Storage
-function save(){try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){}}
-function load(){
-  try{
-    const raw=localStorage.getItem(SKEY);
-    if(raw){S=JSON.parse(raw);nextId=Math.max(100,...S.tasks.map(t=>t.id))+1;}
-  }catch(e){}
-  render();loadSettingsUI();
-}
+        if (S.lastDate !== td) {
+            // New day: reset routine checks, delete completed daily tasks
+            S.tasks = S.tasks.filter(t => {
+                if (t.cats.includes('r')) {
+                    t.done = false;
+                    return true;
+                }
+                if (t.cats.includes('d') && !t.cats.includes('l') && !t.cats.includes('w')) {
+                    return !t.done; // delete completed daily-only tasks
+                }
+                if (t.cats.includes('d')) {
+                    t.done = false;
+                    return true;
+                }
+                return true;
+            });
+            S.lastDate = td;
+        }
 
-// Navigation
-function goMain(){
-  document.getElementById('screen-add').classList.add('hidden');
-  document.getElementById('screen-settings').classList.add('hidden');
-  document.getElementById('screen-main').classList.remove('hidden');
-}
-function goAdd(){
-  newCats={d:false,w:false,l:false};
-  updatePickBtns();
-  document.getElementById('new-inp').value='';
-  document.getElementById('screen-main').classList.add('hidden');
-  document.getElementById('screen-add').classList.remove('hidden');
-  setTimeout(()=>document.getElementById('new-inp').focus(),300);
-}
-function goSettings(){
-  document.getElementById('screen-main').classList.add('hidden');
-  document.getElementById('screen-settings').classList.remove('hidden');
-}
+        if (S.lastWeek !== tw) {
+            // New week: mark incomplete weekly tasks as carryover
+            S.tasks.forEach(t => {
+                if (t.cats.includes('w') && !t.done) {
+                    t.carryover = true;
+                } else if (t.cats.includes('w') && t.done) {
+                    t.done = false;
+                    t.carryover = false;
+                }
+            });
+            S.lastWeek = tw;
+        }
 
-// Render
-function visibleTasks(){
-  if(currentTab==='all') return S.tasks;
-  const map={daily:'d',weekly:'w',longterm:'l'};
-  return S.tasks.filter(t=>t.cats&&t.cats.includes(map[currentTab]));
-}
+        save();
+    }
 
-function render(){
-  const tasks=visibleTasks();
-  let html='';
-  if(tasks.length===0) html='<div class="empty">タスクがありません</div>';
-  tasks.forEach(t=>{
-    const dc=t.cats.includes('d'),wc=t.cats.includes('w'),lc=t.cats.includes('l');
-    html+=`<div class="task-row">
-      <button class="chk${t.done?' done':''}" onclick="toggle(${t.id})">
-        ${t.done?'<i class="ti ti-check"></i>':''}
+    // Navigation
+    function goMain() {
+        ['screen-add', 'screen-settings'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        document.getElementById('screen-main').classList.remove('hidden');
+    }
+    function goAdd() {
+        newCats = {
+            r: false,
+            d: false,
+            w: false,
+            l: false
+        };
+        updatePickBtns();
+        document.getElementById('new-inp').value = '';
+        document.getElementById('screen-main').classList.add('hidden');
+        document.getElementById('screen-add').classList.remove('hidden');
+        setTimeout(() => document.getElementById('new-inp').focus(), 300);
+    }
+    function goSettings() {
+        document.getElementById('screen-main').classList.add('hidden');
+        document.getElementById('screen-settings').classList.remove('hidden');
+    }
+
+    // Render
+    function visibleTasks() {
+        if (currentTab === 'all')
+            return S.tasks;
+        const map = {
+            daily: 'd',
+            weekly: 'w',
+            longterm: 'l',
+            routine: 'r'
+        };
+        const c = map[currentTab];
+        return S.tasks.filter(t => t.cats && t.cats.includes(c));
+    }
+
+    function render() {
+        const tasks = visibleTasks();
+        let html = '';
+        if (tasks.length === 0)
+            html = '<div class="empty">タスクがありません</div>';
+        tasks.forEach(t => {
+            const rc = t.cats.includes('r'),
+                dc = t.cats.includes('d'),
+                wc = t.cats.includes('w'),
+                lc = t.cats.includes('l');
+            const carryBadge = t.carryover ? '<span class="carryover-badge">繰り越し</span>' : '';
+            html += `<div class="task-row">
+      <button class="chk${t.done ? ' done' : ''}" onclick="toggle(${t.id})">
+        ${t.done ? '<i class="ti ti-check"></i>' : ''}
       </button>
-      <span class="task-text${t.done?' done':''}">${esc(t.text)}</span>
-      <div class="cat-tags">
-        <span class="cat-tag d${dc?'':' off'}" onclick="toggleCat(${t.id},'d')">D</span>
-        <span class="cat-tag w${wc?'':' off'}" onclick="toggleCat(${t.id},'w')">W</span>
-        <span class="cat-tag l${lc?'':' off'}" onclick="toggleCat(${t.id},'l')">L</span>
+      <div class="task-main">
+        <div class="task-text${
+
+            t.done ? ' done' : ''}">${esc(t.text)}</div>
+        <div class="task-meta">
+          <div class="cat-tags">
+            <span class="cat-tag r${
+
+            rc ? '' : ' off'}" onclick="toggleCat(${t.id},'r')">R</span>
+            <span class="cat-tag d${dc ? '' : ' off'}" onclick="toggleCat(${t.id},'d')">D</span>
+            <span class="cat-tag w${wc ? '' : ' off'}" onclick="toggleCat(${t.id},'w')">W</span>
+            <span class="cat-tag l${lc ? '' : ' off'}" onclick="toggleCat(${t.id},'l')">L</span>
+          </div>
+          ${
+            carryBadge}
+        </div>
       </div>
-      <button class="del-btn" onclick="del(${t.id})"><i class="ti ti-trash"></i></button>
-    </div>`;
-  });
-  document.getElementById('main-content').innerHTML=html;
-  updateProgress();
-}
+      <button class="del-btn" onclick="del(${
 
-function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+            t.id})"><i class="ti ti-trash"></i></button>
+    </div>`
+            ;
+        });
+        document.getElementById('main-content').innerHTML = html;
+        updateProgress();
+    }
 
-function toggle(id){
-  const t=S.tasks.find(t=>t.id===id);
-  if(t) t.done=!t.done;
-  save();render();
-  ['d','w','l'].forEach(c=>checkReward(c));
-}
+    function esc(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
 
-function toggleCat(id,c){
-  const t=S.tasks.find(t=>t.id===id);
-  if(!t)return;
-  if(t.cats.includes(c)) t.cats=t.cats.filter(x=>x!==c);
-  else t.cats.push(c);
-  S.shown[c]=false;
-  save();render();
-}
+    function toggle(id) {
+        const t = S.tasks.find(t => t.id === id);
+        if (t) {
+            t.done = !t.done;
+            if (t.done && t.carryover)
+                t.carryover = false;
+        }
+        save();
+        render();
+    }
 
-function del(id){
-  S.tasks=S.tasks.filter(t=>t.id!==id);
-  ['d','w','l'].forEach(c=>{S.shown[c]=false;});
-  save();render();
-}
+    function toggleCat(id, c) {
+        const t = S.tasks.find(t => t.id === id);
+        if (!t)
+            return;
+        if (t.cats.includes(c))
+            t.cats = t.cats.filter(x => x !== c);
+        else
+            t.cats.push(c);
+        save();
+        render();
+    }
 
-function toggleNew(c){
-  newCats[c]=!newCats[c];
-  updatePickBtns();
-}
+    function del(id) {
+        S.tasks = S.tasks.filter(t => t.id !== id);
+        save();
+        render();
+    }
 
-function updatePickBtns(){
-  const map={d:'sel-d',w:'sel-w',l:'sel-l'};
-  ['d','w','l'].forEach(c=>{
-    const btn=document.getElementById('pick-'+c);
-    if(!btn)return;
-    btn.className='cat-pick'+(newCats[c]?' '+map[c]:'');
-  });
-}
+    function toggleNew(c) {
+        newCats[c] = !newCats[c];
+        updatePickBtns();
+    }
 
-function addTask(){
-  const inp=document.getElementById('new-inp');
-  if(!inp)return;
-  const text=inp.value.trim();
-  if(!text){inp.focus();return;}
-  const cats=Object.keys(newCats).filter(c=>newCats[c]);
-  if(cats.length===0){alert('カテゴリを1つ以上選んでください');return;}
-  S.tasks.push({id:nextId++,text,done:false,cats});
-  cats.forEach(c=>{S.shown[c]=false;});
-  save();render();
-  goMain();
-}
+    function updatePickBtns() {
+        const map = {
+            r: 'sel-r',
+            d: 'sel-d',
+            w: 'sel-w',
+            l: 'sel-l'
+        };
+        ['r', 'd', 'w', 'l'].forEach(c => {
+            const btn = document.getElementById('pick-' + c);
+            if (btn)
+                btn.className = 'cat-pick' + (newCats[c] ? ' ' + map[c] : '');
+        });
+    }
 
-function checkReward(c){
-  const tasks=S.tasks.filter(t=>t.cats&&t.cats.includes(c));
-  if(tasks.length>0&&tasks.every(t=>t.done)&&!S.shown[c]){
-    S.shown[c]=true;save();showReward(c);
-  }
-}
+    function addTask() {
+        const inp = document.getElementById('new-inp');
+        if (!inp)
+            return;
+        const text = inp.value.trim();
+        if (!text) {
+            inp.focus();
+            return;
+        }
+        const cats = Object.keys(newCats).filter(c => newCats[c]);
+        if (cats.length === 0) {
+            alert('カテゴリを1つ以上選んでください');
+            return;
+        }
+        S.tasks.push({
+            id: nextId++,
+            text,
+            done: false,
+            cats,
+            createdDate: today(),
+            createdWeek: thisWeek(),
+            carryover: false
+        });
+        save();
+        render();
+        goMain();
+    }
 
-function showReward(c){
-  const labels={d:'デイリー',w:'ウィークリー',l:'長期'};
-  const icons={d:'⭐',w:'🏅',l:'🏆'};
-  const r=S.rewards[c];
-  document.getElementById('r-title').textContent=labels[c]+'タスク全達成！';
-  document.getElementById('r-msg').textContent=r.msg||'';
-  const wrap=document.getElementById('r-img-wrap');
-  wrap.innerHTML=r.img
-    ?`<img src="${r.img}" alt="リワード">`
-    :`<div style="font-size:64px;margin-bottom:4px">${icons[c]}</div>`;
-  document.getElementById('reward-overlay').classList.add('show');
-}
+    function updateProgress() {
+        const catMap = {
+            r: 'r',
+            d: 'd',
+            w: 'w',
+            l: 'l'
+        };
+        Object.keys(catMap).forEach(c => {
+            const tasks = S.tasks.filter(t => t.cats && t.cats.includes(c));
+            const done = tasks.filter(t => t.done).length;
+            const pct = tasks.length ? Math.round(done / tasks.length * 100) : 0;
+            document.getElementById('prog-' + c).style.width = pct + '%';
+            document.getElementById('pct-' + c).textContent = pct + '%';
+        });
+    }
 
-function closeReward(){document.getElementById('reward-overlay').classList.remove('show');}
+    function switchTab(tab, el) {
+        currentTab = tab;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        render();
+    }
 
-function updateProgress(){
-  ['d','w','l'].forEach(c=>{
-    const tasks=S.tasks.filter(t=>t.cats&&t.cats.includes(c));
-    const done=tasks.filter(t=>t.done).length;
-    const pct=tasks.length?Math.round(done/tasks.length*100):0;
-    document.getElementById('prog-'+c).style.width=pct+'%';
-    document.getElementById('pct-'+c).textContent=pct+'%';
-  });
-}
+    function resetAll() {
+        if (confirm('すべてのタスクを削除しますか？')) {
+            S.tasks = [];
+            save();
+            render();
+            goMain();
+        }
+    }
 
-function switchTab(tab,el){
-  currentTab=tab;
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  el.classList.add('active');
-  render();
-}
-
-function loadSettingsUI(){
-  ['d','w','l'].forEach(c=>{
-    const r=S.rewards[c];
-    const mi=document.getElementById('msg-'+c);
-    if(mi)mi.value=r.msg||'';
-    const th=document.getElementById('thumb-'+c);
-    if(th&&r.img)th.innerHTML=`<img src="${r.img}">`;
-  });
-}
-
-function setImg(c,input){
-  const file=input.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=e=>{
-    S.rewards[c].img=e.target.result;
-    const th=document.getElementById('thumb-'+c);
-    if(th)th.innerHTML=`<img src="${e.target.result}">`;
-  };
-  reader.readAsDataURL(file);
-}
-
-function saveSettings(){
-  ['d','w','l'].forEach(c=>{
-    const mi=document.getElementById('msg-'+c);
-    if(mi)S.rewards[c].msg=mi.value;
-  });
-  save();goMain();
-}
-
-load();
-</script>
+    load();
+    </script>
 </body>
 </html>
